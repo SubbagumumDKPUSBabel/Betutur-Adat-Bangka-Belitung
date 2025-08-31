@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animasi Adat Betuturu – Bangka Belitung</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Teks berjalan pembuka */
+    .ticker {
+      white-space: nowrap;
+      overflow: hidden;
+      position: relative;
+    }
+    .ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll-left 18s linear infinite;
+    }
+    @keyframes scroll-left {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Bobbing karakter */
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Muncul bertahap untuk dialog */
+    .line { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
+    .line.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-emerald-50 to-emerald-200">
+  <!-- Banner teks berjalan -->
+  <div class="ticker bg-emerald-700 text-white py-2 text-center text-sm">
+    <span>Ini adalah  Contoh Animasi Adat Istiadat yang dibuat menggunakan bantuan Ai — Created by : Naima Amalia Hasanah • Ini adalah  Contoh Animasi Adat Istiadat yang dibuat menggunakan bantuan Ai — Created by : Naima Amalia Hasanah • </span>
+  </div>
+
+  <main id="scene" class="relative overflow-hidden">
+    <!-- Latar belakang rumah adat & tikar -->
+    <div class="absolute inset-0 bg-[url('https://upload.wikimedia.org/wikipedia/commons/9/9c/Rumah_Panggung_Bangka_Belitung.jpg')] bg-cover bg-center opacity-20"></div>
+    <div class="absolute bottom-0 w-full h-40 bg-[url('https://www.transparenttextures.com/patterns/wood-pattern.png')] opacity-30"></div>
+
+    <!-- Matahari / Bulan -->
+    <div id="sun" class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/2 w-40 h-40 rounded-full bg-yellow-300 blur-2xl opacity-60 transition-all duration-700"></div>
+    <div id="moon" class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-1/4 w-32 h-32 rounded-full bg-gray-200 blur-md opacity-0 transition-opacity duration-700"></div>
+
+    <!-- Lentera saat malam -->
+    <div id="lanterns" class="pointer-events-none hidden">
+      <div class="absolute bottom-24 left-1/3 w-12 h-20 bg-amber-300 rounded-lg shadow-lg shadow-amber-500 animate-pulse"></div>
+      <div class="absolute bottom-24 right-1/3 w-12 h-20 bg-amber-400 rounded-lg shadow-lg shadow-amber-600 animate-pulse"></div>
+    </div>
+
+    <!-- Judul -->
+    <h1 class="relative z-10 text-center text-2xl md:text-3xl font-bold text-emerald-900 drop-shadow-lg pt-6">Adat Betuturu – Bangka Belitung</h1>
+
+    <!-- Karakter duduk bersila -->
+    <section class="relative z-10 flex justify-center gap-20 mt-6">
+      <!-- Tetua -->
+      <div class="flex flex-col items-center" style="animation: bob 2.3s ease-in-out infinite;">
+        <div class="w-20 h-20 rounded-full bg-emerald-700 grid place-items-center text-white text-xl">🎓</div>
+        <div class="w-24 h-16 bg-emerald-500 rounded-t-full mt-2"></div>
+        <div class="w-28 h-10 bg-emerald-400 rounded-b-full"></div>
+        <p class="mt-1 text-emerald-900 text-sm font-medium">Tetua Adat</p>
+      </div>
+      <!-- Pemuda -->
+      <div class="flex flex-col items-center" style="animation: bob 2.3s ease-in-out infinite .6s;">
+        <div class="w-20 h-20 rounded-full bg-blue-700 grid place-items-center text-white text-xl">👤</div>
+        <div class="w-24 h-16 bg-blue-500 rounded-t-full mt-2"></div>
+        <div class="w-28 h-10 bg-blue-400 rounded-b-full"></div>
+        <p class="mt-1 text-blue-900 text-sm font-medium">Pemuda</p>
+      </div>
+    </section>
+
+    <!-- Dialog -->
+    <section class="relative z-10 max-w-xl mx-auto mt-6 bg-white/90 rounded-2xl shadow-xl p-6">
+      <div id="dialog"></div>
+    </section>
+
+    <!-- Kontrol -->
+    <section class="relative z-10 flex justify-center gap-3 mt-4 pb-8">
+      <button id="toggleAudio" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow">Play Musik</button>
+      <button id="toggleDayNight" class="px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow">Malam</button>
+    </section>
+
+    <!-- Audio -->
+    <audio id="music" loop>
+      <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1a3c8f4a8b.mp3?filename=traditional-indonesian-gamelan-10373.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="nature" loop>
+      <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c7b1e4e7b1.mp3?filename=morning-birds-20386.mp3" type="audio/mpeg" />
+    </audio>
+    <audio id="crowd" loop>
+      <source src="https://cdn.pixabay.com/download/audio/2021/09/06/audio_72c3a5e4bb.mp3?filename=small-crowd-applause-1-6410.mp3" type="audio/mpeg" />
+    </audio>
+  </main>
+
+  <script>
+    // Data dialog
+    const lines = [
+      { who: 'Tetua Adat', text: 'Assalamu’alaikum, nak. Duduklah bersila, mari kite betuturu.' },
+      { who: 'Pemuda', text: 'Wa’alaikum salam, pakcik. Apo nasehat yang pacak saye dengar hari ini?' },
+      { who: 'Tetua Adat', text: 'Hidup ini ibarat perahu di lautan, mesti pandai mengemudi, jaga sopan santun, hormat kepada orang tua.' },
+      { who: 'Pemuda', text: 'Baik pakcik, nasehat itu akan saye simpan, biar jadi pedoman di jalan hidup.' },
+    ];
+
+    const dialogEl = document.getElementById('dialog');
+    lines.forEach((l, i) => {
+      const bubble = document.createElement('div');
+      bubble.className = 'line mb-4 p-3 rounded-xl shadow flex items-start gap-3 ' + (l.who === 'Tetua Adat' ? 'bg-emerald-200' : 'bg-blue-200');
+      bubble.innerHTML = `<div class="font-semibold text-gray-700 text-sm">${l.who}</div><div class="text-gray-900 text-lg">${l.text}</div>`;
+      dialogEl.appendChild(bubble);
+      setTimeout(() => bubble.classList.add('show'), i * 1500);
+    });
+
+    // Audio controls
+    const music = document.getElementById('music');
+    const nature = document.getElementById('nature');
+    const crowd = document.getElementById('crowd');
+    const btnAudio = document.getElementById('toggleAudio');
+
+    let playing = false;
+    btnAudio.addEventListener('click', async () => {
+      if (!playing) {
+        try {
+          await Promise.all([music.play(), nature.play(), crowd.play()]);
+          playing = true; btnAudio.textContent = 'Pause Musik';
+        } catch (e) { console.log('Autoplay diblokir:', e); }
+      } else {
+        [music, nature, crowd].forEach(a => a.pause());
+        playing = false; btnAudio.textContent = 'Play Musik';
+      }
+    });
+
+    // Day/Night toggle + auto cycle
+    const btnDN = document.getElementById('toggleDayNight');
+    const scene = document.getElementById('scene');
+    const sun = document.getElementById('sun');
+    const moon = document.getElementById('moon');
+    const lanterns = document.getElementById('lanterns');
+
+    let night = false;
+    function applySky() {
+      if (night) {
+        document.body.className = 'min-h-screen bg-gradient-to-b from-indigo-900 to-black';
+        sun.style.opacity = 0; moon.style.opacity = 0.7; lanterns.classList.remove('hidden');
+        btnDN.textContent = 'Pagi';
+      } else {
+        document.body.className = 'min-h-screen bg-gradient-to-b from-emerald-50 to-emerald-200';
+        sun.style.opacity = 0.6; moon.style.opacity = 0; lanterns.classList.add('hidden');
+        btnDN.textContent = 'Malam';
+      }
+    }
+    btnDN.addEventListener('click', () => { night = !night; applySky(); });
+    applySky();
+
+    // Auto cycle every 14s
+    setInterval(() => { night = !night; applySky(); }, 14000);
+  </script>
+</body>
+</html>
